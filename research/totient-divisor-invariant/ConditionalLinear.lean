@@ -74,6 +74,26 @@ theorem no_uniform_divisor_at_seed (D : ℕ) :
   · omega
   · omega
 
+set_option maxRecDepth 4000 in
+theorem nonseed_prime_obstruction {D : ℕ} (hD : D < 1619) :
+    ¬ (∀ i top : ℕ, 400 ≤ i → i+1 < top →
+      ∃ d : ℕ, 1 < d ∧ d ≤ D ∧ d ∣ 2*i+1+segment (i+1) top) := by
+  intro h
+  obtain ⟨d, hd, bound, dvd⟩ := h 404 406 (by omega) (by omega)
+  have drop_last : (List.range 406).drop 405 = [405] := by decide
+  have inner_prime : Nat.Prime 811 := by norm_num
+  have last_totient : (811 : ℕ).totient = 810 := by rw [Nat.totient_prime inner_prime]
+  have tail : segment 405 406 = 810 := by
+    simpa [segment, drop_last, applyOdd] using last_totient
+  have outer_prime : Nat.Prime 1619 := by norm_num
+  rw [tail] at dvd
+  have input : 2 * 404 + 1 + 810 = 1619 := by norm_num
+  rw [input] at dvd
+  rcases (Nat.dvd_prime outer_prime).mp dvd with h1 | hp
+  · omega
+  · omega
+
 end XausaOdd
 
 #print axioms XausaOdd.no_uniform_divisor_at_seed
+#print axioms XausaOdd.nonseed_prime_obstruction
